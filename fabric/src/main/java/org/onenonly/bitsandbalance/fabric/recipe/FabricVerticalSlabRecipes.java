@@ -28,9 +28,9 @@ public final class FabricVerticalSlabRecipes {
             {
               "pack": {
                 "description": "Bits and Balance: Vertical Slab Stonecutting Recipes",
-                "pack_format": 88,
-                "min_format": 88,
-                "max_format": 88
+                "pack_format": 107,
+                "min_format": [107, 1],
+                "max_format": [107, 1]
               }
             }
             """;
@@ -97,4 +97,3 @@ public final class FabricVerticalSlabRecipes {
         return result != DynamicRecipeDatapackSync.Result.UNCHANGED;
     }
 }
-

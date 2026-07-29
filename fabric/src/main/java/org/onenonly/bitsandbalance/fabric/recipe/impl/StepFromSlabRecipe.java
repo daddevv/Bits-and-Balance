@@ -38,14 +38,6 @@ public final class StepFromSlabRecipe implements CraftingRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        return resultFor(input);
-    }
-
-    public ItemStack assemble(RecipeInput input) {
-        return input instanceof CraftingInput craftingInput ? resultFor(craftingInput) : ItemStack.EMPTY;
-    }
-
     public ItemStack assemble(CraftingInput input) {
         return resultFor(input);
     }

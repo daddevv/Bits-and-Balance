@@ -2,8 +2,8 @@ package org.onenonly.bitsandbalance.fabric.mixin;
 
 import java.util.function.Consumer;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.gui.render.state.GuiItemRenderState;
-import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import org.onenonly.bitsandbalance.fabric.client.ItemShareClient;
 import org.onenonly.bitsandbalance.fabric.client.ItemShareGuiItemAlpha;
 import org.spongepowered.asm.mixin.Mixin;

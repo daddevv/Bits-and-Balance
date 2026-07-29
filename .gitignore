@@ -90,6 +90,7 @@ run-client/
 run-client-fabric/
 fabric/run-client-fabric/
 fabric/run-client-fabric2/
+fabric/run-server-fabric/
 run-data/
 net/
 logs/
@@ -133,6 +134,7 @@ mappings/
 # Documentation that's not part of the core project
 *.md
 !README.md
+!BUILDING.md
 !CHANGELOG*.md
 !DEV_CHANGELOG.md
 !FEATURES.md

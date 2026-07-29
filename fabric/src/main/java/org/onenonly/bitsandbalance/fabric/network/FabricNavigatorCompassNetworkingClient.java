@@ -16,7 +16,7 @@ public final class FabricNavigatorCompassNetworkingClient {
                 if (mc == null) {
                     return;
                 }
-                mc.setScreen(new FabricNavigatorCompassScreen(payload.x(), payload.y(), payload.z()));
+                mc.gui.setScreen(new FabricNavigatorCompassScreen(payload.x(), payload.y(), payload.z()));
             });
         });
     }

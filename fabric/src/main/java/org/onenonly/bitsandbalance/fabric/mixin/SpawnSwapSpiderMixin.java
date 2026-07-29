@@ -3,7 +3,7 @@ package org.onenonly.bitsandbalance.fabric.mixin;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.monster.spider.CaveSpider;
@@ -71,7 +71,7 @@ public abstract class SpawnSwapSpiderMixin {
             return;
         }
 
-        CaveSpider caveSpider = EntityType.CAVE_SPIDER.create(serverLevel, EntitySpawnReason.NATURAL);
+        CaveSpider caveSpider = EntityTypes.CAVE_SPIDER.create(serverLevel, EntitySpawnReason.NATURAL);
         if (caveSpider == null) {
             bitsandbalance$spawnSwapPending = false;
             return;

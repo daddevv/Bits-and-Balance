@@ -10,6 +10,7 @@
   "license": "${mod_license}",
   "icon": "logo.png",
   "environment": "*",
+  "accessWidener": "bitsandbalance.classtweaker",
   "mixins": [
     "bitsandbalance.fabric.mixins.json"
   ],
@@ -20,6 +21,9 @@
     "client": [
       "org.onenonly.bitsandbalance.fabric.BitsAndBalanceFabricClient"
     ],
+    "jade": [
+      "org.onenonly.bitsandbalance.common.compat.jade.BitsAndBalanceJadePlugin"
+    ],
     "jei_mod_plugin": [
       "org.onenonly.bitsandbalance.fabric.compat.jei.BitsAndBalanceJeiPlugin"
     ]
@@ -27,6 +31,7 @@
   "depends": {
     "minecraft": "${fabric_minecraft_version_range}",
     "fabricloader": ">=${fabric_loader_version}",
-    "fabric-api": ">=${fabric_api_version}"
+    "fabric-api": ">=${fabric_api_version}",
+    "java": ">=25"
   }
 }

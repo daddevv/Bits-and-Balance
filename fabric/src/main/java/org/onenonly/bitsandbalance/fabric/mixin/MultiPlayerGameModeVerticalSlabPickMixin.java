@@ -5,7 +5,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import org.onenonly.bitsandbalance.fabric.pickblock.FabricPickBlockCompat;
@@ -120,9 +120,9 @@ public class MultiPlayerGameModeVerticalSlabPickMixin {
 						int.class,
 						int.class,
 						int.class,
-						ClickType.class,
+						ContainerInput.class,
 						net.minecraft.world.entity.player.Player.class
-				).invoke(self, containerId, inventorySlot, hotbarSlot, ClickType.SWAP, mc.player);
+				).invoke(self, containerId, inventorySlot, hotbarSlot, ContainerInput.SWAP, mc.player);
 				return true;
 			} catch (Throwable ignored) {
 			}
@@ -132,8 +132,8 @@ public class MultiPlayerGameModeVerticalSlabPickMixin {
 				Class<?>[] params = method.getParameterTypes();
 				if (params.length != 5) continue;
 				if (params[0] != int.class || params[1] != int.class || params[2] != int.class) continue;
-				if (!params[3].getName().endsWith("ClickType")) continue;
-				method.invoke(self, containerId, inventorySlot, hotbarSlot, ClickType.SWAP, mc.player);
+				if (!params[3].getName().endsWith("ContainerInput")) continue;
+				method.invoke(self, containerId, inventorySlot, hotbarSlot, ContainerInput.SWAP, mc.player);
 				return true;
 			}
 		} catch (Throwable ignored) {

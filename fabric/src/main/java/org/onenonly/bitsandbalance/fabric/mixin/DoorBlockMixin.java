@@ -38,10 +38,7 @@ public abstract class DoorBlockMixin {
             if (!(state.getBlock() instanceof DoorBlock)) return;
 
             if (state.getBlock() == Blocks.IRON_DOOR ||
-                    state.getBlock() == Blocks.COPPER_DOOR ||
-                    state.getBlock() == Blocks.EXPOSED_COPPER_DOOR ||
-                    state.getBlock() == Blocks.WEATHERED_COPPER_DOOR ||
-                    state.getBlock() == Blocks.OXIDIZED_COPPER_DOOR) return;
+                    bitsandbalance$isCopperDoor(state.getBlock())) return;
 
             if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER) {
                 pos = pos.below();
@@ -112,10 +109,7 @@ public abstract class DoorBlockMixin {
 
             Block selfBlock = current.getBlock();
             if (selfBlock == Blocks.IRON_DOOR && !FabricTweaksConfig.doubleDoorRedstoneIncludeIron) return;
-            if ((selfBlock == Blocks.COPPER_DOOR ||
-                    selfBlock == Blocks.EXPOSED_COPPER_DOOR ||
-                    selfBlock == Blocks.WEATHERED_COPPER_DOOR ||
-                    selfBlock == Blocks.OXIDIZED_COPPER_DOOR) && !FabricTweaksConfig.doubleDoorRedstoneIncludeIron) return;
+            if (bitsandbalance$isCopperDoor(selfBlock) && !FabricTweaksConfig.doubleDoorRedstoneIncludeIron) return;
 
             boolean open = current.getValue(DoorBlock.OPEN);
             Direction facing = current.getValue(DoorBlock.FACING);
@@ -160,5 +154,13 @@ public abstract class DoorBlockMixin {
             return candidateState.getBlock() == originState.getBlock();
         }
         return candidateState.getBlock().getClass() == originState.getBlock().getClass();
+    }
+
+    private static boolean bitsandbalance$isCopperDoor(Block block) {
+        var doors = Blocks.COPPER_DOOR.weathering();
+        return block == doors.unaffected()
+                || block == doors.exposed()
+                || block == doors.weathered()
+                || block == doors.oxidized();
     }
 }

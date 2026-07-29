@@ -1,7 +1,8 @@
 package org.onenonly.bitsandbalance.fabric.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.FlameFeatureRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -10,10 +11,9 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import org.onenonly.bitsandbalance.common.client.SoulFireFlameRenderStateAccess;
-import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import java.util.Objects;
 
@@ -41,31 +41,29 @@ public abstract class FlameFeatureRendererSoulFireFlamesMixin {
             Identifier.fromNamespaceAndPath("minecraft", "block/soul_fire_1")
     );
 
-    @Redirect(
-            method = "renderFlame(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lorg/joml/Quaternionf;Lnet/minecraft/client/resources/model/sprite/AtlasManager;)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/resources/model/sprite/AtlasManager;get(Lnet/minecraft/client/resources/model/sprite/SpriteId;)Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"
-            )
+    @ModifyVariable(
+            method = "prepare",
+            at = @At("STORE"),
+            name = "tex",
+            require = 1
     )
     private TextureAtlasSprite bitsandbalance$swapFlameSprite(
-            AtlasManager atlasManager,
-                        SpriteId spriteId,
-            PoseStack.Pose pose,
-            MultiBufferSource bufferSource,
-            EntityRenderState renderState,
-            Quaternionf rotation,
-            AtlasManager atlasManagerArg
+            TextureAtlasSprite original,
+            FlameFeatureRenderer.Submit submit,
+            VertexConsumer buffer,
+            TextureAtlasSprite fire1,
+            TextureAtlasSprite fire2
     ) {
+        EntityRenderState renderState = submit.entityRenderState();
         if (renderState instanceof SoulFireFlameRenderStateAccess access && access.bitsandbalance$isSoulFireFlame()) {
-                        if (BITSANDBALANCE$FIRE_0.equals(spriteId)) {
-                                return atlasManager.get(BITSANDBALANCE$SOUL_FIRE_0);
+            AtlasManager atlasManager = Minecraft.getInstance().getAtlasManager();
+            if (original == fire1) {
+                return atlasManager.get(BITSANDBALANCE$SOUL_FIRE_0);
             }
-                        if (BITSANDBALANCE$FIRE_1.equals(spriteId)) {
-                                return atlasManager.get(BITSANDBALANCE$SOUL_FIRE_1);
+            if (original == fire2) {
+                return atlasManager.get(BITSANDBALANCE$SOUL_FIRE_1);
             }
         }
-
-                return atlasManager.get(Objects.requireNonNull(spriteId));
+        return original;
     }
 }

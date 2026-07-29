@@ -359,7 +359,7 @@ public final class ItemShareClient {
         }
 
         try {
-            return showItem.item().copy();
+            return showItem.item().create();
         } catch (Throwable ignored) {
         }
 

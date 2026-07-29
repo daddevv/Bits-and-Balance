@@ -17,17 +17,16 @@ base {
     archivesName = "${mod_id}-fabric"
 }
 
-def enableJeiCompat = providers.gradleProperty('enable_jei_compat').map { it.toBoolean() }.orElse(
-        gradle.startParameter.taskNames.any { taskName ->
-            taskName.endsWith('runClient') || taskName.endsWith('runClientQuickPlay')
-        }
-)
-def enableJadeCompat = providers.gradleProperty('enable_jade_compat').map { it.toBoolean() }.orElse(false)
+def enableJeiRuntime = providers.gradleProperty('enable_jei_runtime').map { it.toBoolean() }.orElse(false)
+def enableJadeRuntime = providers.gradleProperty('enable_jade_runtime').map { it.toBoolean() }.orElse(false)
 
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
 }
 
 repositories {
@@ -37,54 +36,33 @@ repositories {
     maven { url = 'https://api.modrinth.com/maven' }
 }
 
-def namedMergedMinecraftJar = {
-    def matches = fileTree(rootProject.file('.gradle-user-home/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged')) {
-        include '**/*.jar'
-    }.files.findAll { it.name ==~ /minecraft-merged-.*\.jar/ }
-            .sort { left, right -> left.absolutePath <=> right.absolutePath }
-
-    if (matches.isEmpty()) {
-        throw new GradleException("Missing named merged Minecraft jar in the Fabric Loom cache.")
-    }
-
-    return matches.last()
-}
-
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
 
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    implementation("net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
-    implementation "net.fabricmc.fabric-api:fabric-content-registries-v0:11.0.12+d871b99e47"
-    implementation "net.fabricmc.fabric-api:fabric-key-binding-api-v1:1.0.47+0af3f5a719"
-    implementation "net.fabricmc.fabric-api:fabric-rendering-v1:23.0.4+10de3da347"
-    compileOnly files(namedMergedMinecraftJar())
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
 
-    // Always compile JEI compat sources so the jei_mod_plugin entrypoint stays loadable in dev runs.
-    // Keep the actual JEI mod optional at runtime.
+    // Compatibility entrypoints always compile, while the mods remain optional at runtime.
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "maven.modrinth:jade:${jade_fabric_version}"
 
-    if (enableJeiCompat.get()) {
-        localRuntime "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
+    if (enableJeiRuntime.get()) {
+        runtimeOnly "mezz.jei:jei-${minecraft_version}-fabric:${jei_version}"
     }
 
-    if (enableJadeCompat.get()) {
-        compileOnly "maven.modrinth:jade:${jade_fabric_version}"
+    if (enableJadeRuntime.get()) {
+        runtimeOnly "maven.modrinth:jade:${jade_fabric_version}"
     }
-
 }
 
 loom {
+    accessWidenerPath = commonProject.file('src/main/resources/bitsandbalance.classtweaker')
+
     runs {
         client {
             client()
             name = "Fabric Client"
             runDir("run-client-fabric")
-
-            def remapClasspathFile = project.file('.gradle/loom-cache/remapClasspath.txt')
-            if (remapClasspathFile.exists()) {
-                vmArg "-Dfabric.remapClasspathFile=${remapClasspathFile.absolutePath}"
-            }
 
             if ((project.findProperty('debugPistons') ?: 'false').toString().toBoolean()) {
                 vmArg "-Dbitsandbalance.debugPistons=true"
@@ -147,11 +125,6 @@ loom {
             runDir("run-client-fabric")
             programArgs "--quickPlaySingleplayer", "New World"
 
-            def remapClasspathFile = project.file('.gradle/loom-cache/remapClasspath.txt')
-            if (remapClasspathFile.exists()) {
-                vmArg "-Dfabric.remapClasspathFile=${remapClasspathFile.absolutePath}"
-            }
-
             if ((project.findProperty('debugPistons') ?: 'false').toString().toBoolean()) {
                 vmArg "-Dbitsandbalance.debugPistons=true"
             }
@@ -204,31 +177,34 @@ loom {
                 vmArg "-Dbitsandbalance.debugChatHeadsSystemMessages=true"
             }
         }
+
+        server {
+            server()
+            name = "Fabric Server"
+            runDir("run-server-fabric")
+            programArgs "nogui"
+        }
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs.addAll(['-Xmaxerrs', '5000'])
 }
 
-// Treat :common as a shared sources module for now.
-// This avoids cross-module remapping issues while we incrementally port code.
+// Compile and package shared sources directly into the Fabric artifact.
 sourceSets {
     main {
         java.srcDir commonProject.file('src/main/java')
-        java.exclude 'org/onenonly/bitsandbalance/fabric/client/FabricMixedSlabModelPlugin.java'
+        // Fabric-specific 26.x implementations live under fabric/recipe/impl.
+        // Exclude the shared-loader variants with the same recipe identifiers.
         java.exclude 'org/onenonly/bitsandbalance/common/recipe/BaseBlockRecoveryRecipe.java'
         java.exclude 'org/onenonly/bitsandbalance/common/recipe/StepConvertRecipe.java'
         java.exclude 'org/onenonly/bitsandbalance/common/recipe/StepFromSlabRecipe.java'
         java.exclude 'org/onenonly/bitsandbalance/common/recipe/VerticalSlabConvertRecipe.java'
         java.exclude 'org/onenonly/bitsandbalance/common/recipe/VerticalSlabFromPlanksRecipe.java'
         java.exclude 'org/onenonly/bitsandbalance/common/recipe/VerticalStepFromVerticalSlabRecipe.java'
-        java.exclude 'org/onenonly/bitsandbalance/fabric/mobs/FabricImprovedWanderingTraders.java'
-        java.exclude 'org/onenonly/bitsandbalance/fabric/network/SnowballPowderSnowPacket.java'
-        java.exclude 'org/onenonly/bitsandbalance/fabric/mixin/WanderingTraderMixin.java'
-        if (!enableJadeCompat.get()) {
-            java.exclude 'org/onenonly/bitsandbalance/common/compat/jade/**'
-        }
         resources.srcDir commonProject.file('src/main/resources')
 
         // Include datagen output (tags, etc.) shared across loaders.
@@ -268,7 +244,9 @@ tasks.named('processResources') {
             details.path = details.path.replace('/tags/items/', '/tags/item/')
         }
     }
-    exclude '.cache/**', '**/*.backup'
+    // NeoForge-only generated data is retained in source control for the
+    // archived loader tree but is never part of the Fabric artifact.
+    exclude '.cache/**', '**/*.backup', 'data/neoforge/**', 'data/**/neoforge/**'
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
@@ -303,6 +281,90 @@ tasks.named('processResources') {
     // Vanilla does not have a minecraft:brewing recipe serializer. These JSON files are
     // kept for other loaders/feature work, but must not ship in the Fabric jar.
     exclude 'data/bitsandbalance/recipe/brewing/**'
+}
+
+tasks.register('validateMixinConfiguration') {
+    group = 'verification'
+    description = 'Checks that all 191 audited Fabric mixins are uniquely configured and have source files.'
+    inputs.file(layout.projectDirectory.file('src/main/resources/bitsandbalance.fabric.mixins.json'))
+    inputs.dir(layout.projectDirectory.dir('src/main/java/org/onenonly/bitsandbalance/fabric/mixin'))
+
+    doLast {
+        def config = new groovy.json.JsonSlurper().parse(
+                layout.projectDirectory.file('src/main/resources/bitsandbalance.fabric.mixins.json').asFile)
+        def configured = (config.mixins ?: []) + (config.client ?: [])
+        if (configured.size() != 191) {
+            throw new GradleException("Expected 191 audited Fabric mixins, found ${configured.size()}")
+        }
+
+        def duplicates = configured.countBy { it }.findAll { name, count -> count > 1 }.keySet()
+        if (!duplicates.isEmpty()) {
+            throw new GradleException("Duplicate Fabric mixins: ${duplicates.sort().join(', ')}")
+        }
+
+        def mixinDir = layout.projectDirectory.dir('src/main/java/org/onenonly/bitsandbalance/fabric/mixin').asFile
+        def missing = configured.findAll { !new File(mixinDir, "${it}.java").isFile() }
+        if (!missing.isEmpty()) {
+            throw new GradleException("Configured Fabric mixins without source files: ${missing.sort().join(', ')}")
+        }
+    }
+}
+
+tasks.register('verifyFabricReleaseArtifact') {
+    group = 'verification'
+    description = 'Verifies Fabric metadata, pack formats, optional-mod isolation, and loader purity.'
+    dependsOn(tasks.named('jar'))
+
+    doLast {
+        def archive = tasks.named('jar').get().archiveFile.get().asFile
+        new java.util.zip.ZipFile(archive).withCloseable { zip ->
+            def entries = zip.entries().toList().collect { it.name }
+            def forbidden = entries.findAll {
+                it.startsWith('data/neoforge/') ||
+                it.contains('/neoforge/') ||
+                it.startsWith('net/neoforged/') ||
+                it.startsWith('mezz/jei/') ||
+                it.startsWith('snownee/jade/')
+            }
+            if (!forbidden.isEmpty()) {
+                throw new GradleException("Fabric artifact contains excluded loader/optional-mod entries:\n - ${forbidden.sort().join('\n - ')}")
+            }
+
+            def metadataEntry = zip.getEntry('fabric.mod.json')
+            if (metadataEntry == null) {
+                throw new GradleException('Fabric artifact is missing fabric.mod.json')
+            }
+            def metadata = new groovy.json.JsonSlurper().parseText(
+                    zip.getInputStream(metadataEntry).getText('UTF-8'))
+            if (metadata.id != 'bitsandbalance' || metadata.version != '2.3.0') {
+                throw new GradleException("Unexpected Fabric identity/version: ${metadata.id} ${metadata.version}")
+            }
+            if (metadata.depends.minecraft != '~26.2' ||
+                    metadata.depends.fabricloader != '>=0.19.3' ||
+                    metadata.depends.java != '>=25') {
+                throw new GradleException("Unexpected Fabric runtime requirements: ${metadata.depends}")
+            }
+            if (metadata.accessWidener != 'bitsandbalance.classtweaker' ||
+                    zip.getEntry('bitsandbalance.classtweaker') == null) {
+                throw new GradleException('Fabric class-tweaker metadata or artifact entry is missing')
+            }
+
+            def resourcePackEntry = zip.getEntry('assets/bitsandbalance/pack.mcmeta')
+            if (resourcePackEntry == null) {
+                throw new GradleException('Fabric artifact is missing the resource-pack metadata')
+            }
+            def resourcePack = new groovy.json.JsonSlurper().parseText(
+                    zip.getInputStream(resourcePackEntry).getText('UTF-8'))
+            if (resourcePack.pack.pack_format != 88) {
+                throw new GradleException("Expected resource-pack format 88, found ${resourcePack.pack.pack_format}")
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn(tasks.named('validateMixinConfiguration'))
+    dependsOn(tasks.named('verifyFabricReleaseArtifact'))
 }
 
 // --- Release publishing (CurseForge + Modrinth) ---
@@ -343,8 +405,8 @@ tasks.register('validateReleaseChangelog') {
     }
 }
 
-// TEMPORARILY DISABLED: mod-publish-plugin conflicts with Fabric Loom classloader
-// Use NeoForge build for publishing, or publish Fabric manually
+// TEMPORARILY DISABLED: mod-publish-plugin conflicts with Fabric Loom classloader.
+// Publish the verified Fabric jar manually until the plugin is re-enabled.
 /*
 publishMods {
     // Use the built jar from this project.

@@ -77,7 +77,7 @@ public final class FabricNavigatorCompass {
 
             Minecraft mc = Minecraft.getInstance();
             if (mc == null || mc.player == null) return;
-            if (mc.screen != null) return;
+            if (mc.gui.screen() != null) return;
 
             // If HUD render happens before our tick handler runs (rare), avoid a one-frame overlap
             // by detecting held-item changes here too.

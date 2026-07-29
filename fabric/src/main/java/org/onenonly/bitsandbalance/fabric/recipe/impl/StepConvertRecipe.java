@@ -50,14 +50,6 @@ public final class StepConvertRecipe implements CraftingRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        return resultFor(input, direction);
-    }
-
-    public ItemStack assemble(RecipeInput input) {
-        return input instanceof CraftingInput craftingInput ? resultFor(craftingInput, direction) : ItemStack.EMPTY;
-    }
-
     public ItemStack assemble(CraftingInput input) {
         return resultFor(input, direction);
     }

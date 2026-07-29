@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -338,15 +339,15 @@ public class BitsAndBalanceFabric implements ModInitializer {
     private static void registerVanillaBlockEntitySupport() {
         // Vanilla sign block entities validate the block state against a fixed set of supported blocks.
         // Add our custom sign blocks so placing them doesn't crash.
-        ((BlockEntityTypeExt) (Object) BlockEntityType.SIGN).bitsandbalance$addValidBlocks(
+        ((BlockEntityTypeExt) (Object) BlockEntityTypes.SIGN).bitsandbalance$addValidBlocks(
                 ModAzalea.AZALEA_SIGN,
                 ModAzalea.AZALEA_WALL_SIGN
         );
-        ((BlockEntityTypeExt) (Object) BlockEntityType.HANGING_SIGN).bitsandbalance$addValidBlocks(
+        ((BlockEntityTypeExt) (Object) BlockEntityTypes.HANGING_SIGN).bitsandbalance$addValidBlocks(
                 ModAzalea.AZALEA_HANGING_SIGN,
                 ModAzalea.AZALEA_WALL_HANGING_SIGN
         );
-        ((BlockEntityTypeExt) (Object) BlockEntityType.SHELF).bitsandbalance$addValidBlocks(
+        ((BlockEntityTypeExt) (Object) BlockEntityTypes.SHELF).bitsandbalance$addValidBlocks(
                 ModAzalea.AZALEA_SHELF
         );
 

@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -99,16 +99,6 @@ public class CandleBundleBlockEntityRenderer implements BlockEntityRenderer<Cand
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState cameraRenderState) {
         bitsandbalance$submit(state, poseStack, collector);
-    }
-
-    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector,
-                       net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState) {
-        bitsandbalance$submit(state, poseStack, collector);
-    }
-
-    public void submit(BlockEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
-                       net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState) {
-        bitsandbalance$submit((State) state, poseStack, collector);
     }
 
     private void bitsandbalance$submit(State state, PoseStack poseStack, SubmitNodeCollector collector) {
@@ -348,64 +338,6 @@ public class CandleBundleBlockEntityRenderer implements BlockEntityRenderer<Cand
         return Blocks.CANDLE;
     }
 
-    public static void renderTemporaryClouds(float partialTick) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
-            return;
-        }
-
-        net.minecraft.world.phys.Vec3 cameraPos = minecraft.getCameraEntity() != null ? minecraft.getCameraEntity().position() : net.minecraft.world.phys.Vec3.ZERO;
-        net.minecraft.client.renderer.MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
-        RenderType renderType = RenderTypes.translucentMovingBlock();
-        VertexConsumer consumer = bufferSource.getBuffer(renderType);
-        PoseStack poseStack = new PoseStack();
-
-        for (BlockPos pos : TemporaryCloudBlockEntity.getTrackedPositions(minecraft.level)) {
-            if (!(minecraft.level.getBlockEntity(pos) instanceof TemporaryCloudBlockEntity blockEntity)) {
-                continue;
-            }
-
-            int alpha = blockEntity.getRenderAlpha(partialTick);
-            if (alpha <= 0) {
-                continue;
-            }
-
-            BlockState renderState = blockEntity.getBlockState();
-            if (!renderState.hasProperty(CloudBlock.TEMPORARY) || !renderState.getValue(CloudBlock.TEMPORARY)) {
-                continue;
-            }
-            renderState = renderState.setValue(CloudBlock.TEMPORARY, Boolean.FALSE);
-
-            List<?> parts = FabricRuntimeModelCompat.collectRuntimeModelParts(renderState, pos);
-            if (parts == null || parts.isEmpty()) {
-                continue;
-            }
-
-            poseStack.pushPose();
-            poseStack.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y, pos.getZ() - cameraPos.z);
-
-            CloudModelAlphaRenderContext.push(alpha);
-            try {
-                VirtualRenderWorldLightBridge.renderBatched(
-                        renderState,
-                        pos,
-                        minecraft.level,
-                        poseStack,
-                        consumer,
-                        true,
-                        parts,
-                        0
-                );
-            } finally {
-                CloudModelAlphaRenderContext.pop();
-            }
-
-            poseStack.popPose();
-        }
-
-        bufferSource.endBatch(renderType);
-    }
-
     public static final class TemporaryCloudRenderer implements BlockEntityRenderer<TemporaryCloudBlockEntity, TemporaryCloudRenderer.State> {
         public TemporaryCloudRenderer(BlockEntityRendererProvider.Context context) {
         }
@@ -436,16 +368,6 @@ public class CandleBundleBlockEntityRenderer implements BlockEntityRenderer<Cand
         @Override
         public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState cameraRenderState) {
             bitsandbalance$submit(state, poseStack, collector);
-        }
-
-        public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector,
-                           net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState) {
-            bitsandbalance$submit(state, poseStack, collector);
-        }
-
-        public void submit(BlockEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
-                           net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState) {
-            bitsandbalance$submit((State) state, poseStack, collector);
         }
 
         private void bitsandbalance$submit(State state, PoseStack poseStack, SubmitNodeCollector collector) {

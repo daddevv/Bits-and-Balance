@@ -5,8 +5,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -27,11 +27,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Tweaks: Curse Uses
  * Hide pumpkin overlay when the worn pumpkin has Curse of Vanishing.
  */
-@Mixin(Gui.class)
+@Mixin(Hud.class)
 public abstract class GuiMixin {
 
     @ModifyVariable(
-            method = "renderTextureOverlay",
+            method = "extractTextureOverlay",
             at = @At("HEAD"),
             argsOnly = true,
             index = 1,
@@ -44,13 +44,13 @@ public abstract class GuiMixin {
     }
 
     @Inject(
-            method = "renderTextureOverlay",
+            method = "extractTextureOverlay",
             at = @At("HEAD"),
             cancellable = true,
             require = 0
     )
     private void bitsandbalance$maybeSkipPumpkinOverlay(
-            GuiGraphics graphics,
+            GuiGraphicsExtractor graphics,
             Identifier overlayTex,
             float alpha,
             CallbackInfo ci
@@ -61,7 +61,7 @@ public abstract class GuiMixin {
     }
 
     @WrapOperation(
-            method = "renderCameraOverlays",
+            method = "extractCameraOverlays",
             at = @At(
                     value = "INVOKE",
                 target = "Lnet/minecraft/client/player/LocalPlayer;getItemBySlot(Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;"
@@ -81,7 +81,7 @@ public abstract class GuiMixin {
     }
 
         @WrapOperation(
-            method = "renderCameraOverlays",
+            method = "extractCameraOverlays",
             at = @At(
                 value = "INVOKE",
                 target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"
@@ -101,7 +101,7 @@ public abstract class GuiMixin {
     }
 
     @ModifyExpressionValue(
-            method = "renderCameraOverlays",
+            method = "extractCameraOverlays",
             at = @At(
                     value = "INVOKE",
                     target = "Ljava/util/Optional;isPresent()Z",

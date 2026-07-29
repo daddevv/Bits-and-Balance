@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -44,10 +44,10 @@ public final class TemporaryCloudFadeRenderer {
         ));
     }
 
-    public static void renderAllDeferred() {
+    public static void renderAllDeferred(SubmitNodeCollector collector) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (level == null || QUEUE.isEmpty()) {
+        if (level == null || collector == null || QUEUE.isEmpty()) {
             return;
         }
 
@@ -58,27 +58,27 @@ public final class TemporaryCloudFadeRenderer {
             float v0 = sprite.getV0();
             float v1 = sprite.getV1();
 
-            MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
             RenderType renderType = RenderTypes.translucentMovingBlock();
-            VertexConsumer vc = bufferSource.getBuffer(renderType);
             PoseStack poseStack = new PoseStack();
 
             for (QueuedCloud cloud : QUEUE) {
                 poseStack.pushPose();
                 poseStack.last().pose().set(cloud.pose);
                 poseStack.last().normal().set(cloud.normal);
-                bitsandbalance$renderCloud(poseStack.last(), vc, level, cloud.blockPos, cloud.alpha, cloud.packedLight, u0, u1, v0, v1);
+                collector.submitCustomGeometry(poseStack, renderType, (pose, vertexConsumer) ->
+                        bitsandbalance$renderCloud(
+                                pose, vertexConsumer, level, cloud.blockPos, cloud.alpha,
+                                cloud.packedLight, u0, u1, v0, v1
+                        ));
                 poseStack.popPose();
             }
-
-            bufferSource.endBatch(renderType);
         } finally {
             QUEUE.clear();
         }
     }
 
-    public static void renderAll() {
-        renderAllDeferred();
+    public static void renderAll(SubmitNodeCollector collector) {
+        renderAllDeferred(collector);
     }
 
     private static void bitsandbalance$renderCloud(
@@ -231,7 +231,7 @@ public final class TemporaryCloudFadeRenderer {
         }
 
         try {
-            Class<?> materialClass = Class.forName("net.minecraft.client.resources.model.Material");
+            Class<?> materialClass = Class.forName("net.minecraft.client.resources.model.sprite.Material");
             Object material = materialClass.getConstructor(Identifier.class, Identifier.class)
                     .newInstance(TextureAtlas.LOCATION_BLOCKS, CLOUD_TEXTURE);
             return (TextureAtlasSprite) atlasManager.getClass().getMethod("get", materialClass).invoke(atlasManager, material);

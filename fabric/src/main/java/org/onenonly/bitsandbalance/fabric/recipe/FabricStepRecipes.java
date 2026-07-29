@@ -29,9 +29,9 @@ public final class FabricStepRecipes {
             {
                             "pack": {
                                 "description": "Bits and Balance: Step Recipes",
-                                "pack_format": 88,
-                                "min_format": 88,
-                                "max_format": 88
+                                "pack_format": 107,
+                                "min_format": [107, 1],
+                                "max_format": [107, 1]
               }
             }
             """;

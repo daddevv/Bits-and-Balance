@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,16 +45,6 @@ public class QuadStepBlockEntityRenderer
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector,
                        CameraRenderState cameraRenderState) {
         bitsandbalance$submit(state, poseStack, collector);
-    }
-
-    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector,
-                       net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState) {
-        bitsandbalance$submit(state, poseStack, collector);
-    }
-
-    public void submit(BlockEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
-                       net.minecraft.client.renderer.state.level.CameraRenderState cameraRenderState) {
-        bitsandbalance$submit((State) state, poseStack, collector);
     }
 
     private void bitsandbalance$submit(State state, PoseStack poseStack, SubmitNodeCollector collector) {

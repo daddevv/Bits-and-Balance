@@ -17,7 +17,7 @@ public class MinecraftMenuFpsMixin {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && !mc.isWindowActive()) return;
 
-        if (mc != null && mc.screen != null && (mc.level == null || mc.isPaused())) {
+        if (mc != null && mc.gui.screen() != null && (mc.level == null || mc.isPaused())) {
             // 260 is Minecraft's built-in "Unlimited" framerate option value.
             cir.setReturnValue(260);
         }

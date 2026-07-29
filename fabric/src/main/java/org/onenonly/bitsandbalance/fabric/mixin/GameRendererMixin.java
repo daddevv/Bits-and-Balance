@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
 
-    @Inject(method = "getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "nightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F", at = @At("HEAD"), cancellable = true)
     private static void bitsandbalance$nightVisionFade(LivingEntity living, float partialTicks, CallbackInfoReturnable<Float> cir) {
         if (!FabricClientConfig.enableNightVisionFade) return;
         if (living == null) return;

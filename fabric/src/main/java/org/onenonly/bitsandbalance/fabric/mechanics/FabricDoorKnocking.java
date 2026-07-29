@@ -64,10 +64,11 @@ public final class FabricDoorKnocking {
 
                 var doorBlock = baseState.getBlock();
                 boolean isIronDoor = doorBlock == Blocks.IRON_DOOR;
-                boolean isCopperDoor = doorBlock == Blocks.COPPER_DOOR || 
-                                     doorBlock == Blocks.EXPOSED_COPPER_DOOR || 
-                                     doorBlock == Blocks.WEATHERED_COPPER_DOOR || 
-                                     doorBlock == Blocks.OXIDIZED_COPPER_DOOR;
+                var copperDoors = Blocks.COPPER_DOOR.weathering();
+                boolean isCopperDoor = doorBlock == copperDoors.unaffected()
+                                     || doorBlock == copperDoors.exposed()
+                                     || doorBlock == copperDoors.weathered()
+                                     || doorBlock == copperDoors.oxidized();
                 boolean isWoodDoor = baseState.is(BlockTags.WOODEN_DOORS);
 
                 SoundType soundType = baseState.getSoundType();

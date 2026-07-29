@@ -33,36 +33,31 @@ public final class FabricWorldgen {
 
     private static final Gson GSON = new Gson();
 
-    /**
-     * Keep Fabric behavior aligned with NeoForge by consuming the same biome modifier data.
-     *
-     * NeoForge uses data-driven biome modifiers at:
-     * data/bitsandbalance/neoforge/biome_modifier/*.json
-     *
-     * On Fabric, we interpret those files and apply equivalent biome injections.
-     */
-    private static final String NEOF_MIMIC_DIR = "data/" + BitsAndBalanceCommon.MOD_ID + "/neoforge/biome_modifier";
+    /** Fabric-owned, data-driven feature injections. */
+    private static final String FABRIC_MODIFIER_DIR =
+            "data/" + BitsAndBalanceCommon.MOD_ID + "/fabric/biome_modifier";
 
     private FabricWorldgen() {
     }
 
     public static void init() {
-        int applied = applyNeoForgeBiomeModifiers();
+        int applied = applyFabricBiomeModifiers();
         if (applied == 0) {
-            LOGGER.warn("No NeoForge biome modifiers were applied on Fabric; worldgen parity data was not loaded from {}", NEOF_MIMIC_DIR);
+            LOGGER.warn("No Fabric biome modifiers were applied; worldgen data was not loaded from {}",
+                    FABRIC_MODIFIER_DIR);
         }
     }
 
-    private static int applyNeoForgeBiomeModifiers() {
+    private static int applyFabricBiomeModifiers() {
         var containerOpt = FabricLoader.getInstance().getModContainer(BitsAndBalanceCommon.MOD_ID);
         if (containerOpt.isEmpty()) {
             LOGGER.warn("Mod container not found; cannot load biome modifiers");
             return 0;
         }
 
-        var dirOpt = containerOpt.get().findPath(NEOF_MIMIC_DIR);
+        var dirOpt = containerOpt.get().findPath(FABRIC_MODIFIER_DIR);
         if (dirOpt.isEmpty()) {
-            LOGGER.warn("Biome modifier directory not found: {}", NEOF_MIMIC_DIR);
+            LOGGER.warn("Biome modifier directory not found: {}", FABRIC_MODIFIER_DIR);
             return 0;
         }
 
@@ -88,9 +83,8 @@ public final class FabricWorldgen {
                     throw new JsonParseException("Expected JSON object");
                 }
 
-                // We only care about neoforge:add_features
                 String type = getString(obj, "type");
-                if (!"neoforge:add_features".equals(type)) {
+                if (!"bitsandbalance:add_features".equals(type)) {
                     continue;
                 }
 
@@ -127,7 +121,7 @@ public final class FabricWorldgen {
         }
 
         if (applied > 0) {
-            LOGGER.info("Applied {} biome modifier feature injections from {}", applied, NEOF_MIMIC_DIR);
+            LOGGER.info("Applied {} biome modifier feature injections from {}", applied, FABRIC_MODIFIER_DIR);
         }
 
         return applied;
@@ -189,7 +183,7 @@ public final class FabricWorldgen {
     }
 
     private static GenerationStep.Decoration parseDecorationStep(String spec) {
-        // NeoForge JSON uses lowercase snake-case (e.g. "underground_ores").
+        // Modifier JSON uses lowercase snake-case (e.g. "underground_ores").
         // The vanilla enum is UPPER_SNAKE.
         try {
             return GenerationStep.Decoration.valueOf(spec.toUpperCase(Locale.ROOT));

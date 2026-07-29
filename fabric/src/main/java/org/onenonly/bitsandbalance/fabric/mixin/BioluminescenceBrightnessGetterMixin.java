@@ -1,6 +1,6 @@
 package org.onenonly.bitsandbalance.fabric.mixin;
 
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndLightGetter;
 import org.onenonly.bitsandbalance.common.mechanics.BioluminescenceLightManager;
@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value = LevelRenderer.BrightnessGetter.class, priority = 900)
+@Mixin(value = LightCoordsUtil.BrightnessGetter.class, priority = 900)
 public interface BioluminescenceBrightnessGetterMixin {
     @Inject(
             method = "lambda$static$0",

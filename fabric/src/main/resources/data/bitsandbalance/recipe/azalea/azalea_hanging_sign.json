@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "group": "hanging_sign",
-  "category": "decorations",
+  "category": "misc",
   "pattern": [
     "C C",
     "SSS",

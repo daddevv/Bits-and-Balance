@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
@@ -240,7 +241,7 @@ public final class BiomeTitlesClient {
         }
 
         String translationKey = Util.makeDescriptionId("biome", biomeId);
-        if (I18n.exists(translationKey)) {
+        if (Language.getInstance().has(translationKey)) {
             return Component.translatable(translationKey);
         }
 

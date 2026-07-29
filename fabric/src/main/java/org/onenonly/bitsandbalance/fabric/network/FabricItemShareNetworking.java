@@ -6,6 +6,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStackTemplate;
 import org.onenonly.bitsandbalance.fabric.config.FabricTweaksConfig;
 
 import java.lang.reflect.Constructor;
@@ -110,7 +111,7 @@ public final class FabricItemShareNetworking {
                         }
                         constructorArg = method.invoke(null, stack);
                     } else {
-                        return new HoverEvent.ShowItem(stack);
+                        return new HoverEvent.ShowItem(ItemStackTemplate.fromStack(stack));
                     }
                 }
 
@@ -119,6 +120,6 @@ public final class FabricItemShareNetworking {
         } catch (Throwable ignored) {
         }
 
-        return new HoverEvent.ShowItem(stack);
+        return new HoverEvent.ShowItem(ItemStackTemplate.fromStack(stack));
     }
 }

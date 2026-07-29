@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "group": "chest_boat",
-  "category": "transportation",
+  "category": "equipment",
   "ingredients": [
     "minecraft:chest",
     "bitsandbalance:azalea_boat"

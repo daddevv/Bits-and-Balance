@@ -58,7 +58,7 @@ public class FabricRecoveryCompassHudOverlay {
             if (FabricNavigatorCompass.isActive) return;
             
             // Don't render HUD when any screen is open (inventory, GUI, etc.)
-            if (mc.screen != null) {
+            if (mc.gui.screen() != null) {
                 isActive = false; // Force deactivate
                 return;
             }

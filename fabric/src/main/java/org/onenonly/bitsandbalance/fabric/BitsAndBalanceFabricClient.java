@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.resources.Identifier;
 
 import net.minecraft.world.item.Items;
@@ -33,6 +34,7 @@ import org.onenonly.bitsandbalance.common.mechanics.BioluminescenceLightManager;
 import org.onenonly.bitsandbalance.common.registry.ModWoodTypes;
 import org.onenonly.bitsandbalance.fabric.client.FabricAutoWalk;
 import org.onenonly.bitsandbalance.fabric.client.FabricDoorKnockClient;
+import org.onenonly.bitsandbalance.fabric.client.FabricDynamicSlabModelPlugin;
 import org.onenonly.bitsandbalance.fabric.client.FabricKeyBindings;
 import org.onenonly.bitsandbalance.fabric.client.FabricLeafLitterTint;
 import org.onenonly.bitsandbalance.fabric.client.FabricNavigatorCompass;
@@ -40,6 +42,7 @@ import org.onenonly.bitsandbalance.fabric.client.FabricRecoveryCompassClient;
 import org.onenonly.bitsandbalance.fabric.client.FabricRecoveryCompassHudOverlay;
 import org.onenonly.bitsandbalance.fabric.client.FabricStanceClient;
 import org.onenonly.bitsandbalance.fabric.client.FabricUsageTickerClient;
+import org.onenonly.bitsandbalance.fabric.client.FabricMixedSlabModelPlugin;
 import org.onenonly.bitsandbalance.fabric.client.renderer.MixedSlabBlockEntityRenderer;
 import org.onenonly.bitsandbalance.fabric.client.renderer.QuadStepBlockEntityRenderer;
 import org.onenonly.bitsandbalance.fabric.client.renderer.QuadVerticalStepBlockEntityRenderer;
@@ -123,6 +126,8 @@ public class BitsAndBalanceFabricClient implements ClientModInitializer {
         FabricMechanicsConfig.init();
         KeybindModifierStore.init();
         ModWoodTypes.register();
+        FabricDynamicSlabModelPlugin.init();
+        FabricMixedSlabModelPlugin.init();
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> FabricLeafLitterTint.initClient());
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> bitsandbalance$disableCreateVanillaBellVisualization());
 
@@ -147,8 +152,8 @@ public class BitsAndBalanceFabricClient implements ClientModInitializer {
         FabricCandleBundleNetworking.initClient();
         FabricNavigatorCompassNetworkingClient.initClient();
         LevelRenderEvents.END_MAIN.register(context -> {
-            CloudFadeRenderer.renderAllDeferred();
-            TemporaryCloudFadeRenderer.renderAllDeferred();
+            CloudFadeRenderer.renderAllDeferred(context.submitNodeCollector());
+            TemporaryCloudFadeRenderer.renderAllDeferred(context.submitNodeCollector());
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             BioluminescenceLightManager.tickClient(client);
@@ -263,7 +268,7 @@ public class BitsAndBalanceFabricClient implements ClientModInitializer {
                     BlockEntityType.class,
                     blockEntityVisualizerClass
             );
-            setVisualizer.invoke(null, BlockEntityType.BELL, null);
+            setVisualizer.invoke(null, BlockEntityTypes.BELL, null);
             LOGGER.info("Disabled Create vanilla bell visualization on Fabric so enhanced-slab bell offsets can use the live BellRenderer path");
         } catch (ClassNotFoundException ignored) {
         } catch (ReflectiveOperationException exception) {

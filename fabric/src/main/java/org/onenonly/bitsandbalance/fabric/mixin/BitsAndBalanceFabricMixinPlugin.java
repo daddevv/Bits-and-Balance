@@ -66,13 +66,6 @@ public class BitsAndBalanceFabricMixinPlugin implements IMixinConfigPlugin {
                 || mixinClassName.endsWith("ControllingFabricPlatformHelperMixin")) {
             return FabricLoader.getInstance().isModLoaded("controlling");
         }
-        if (mixinClassName.endsWith("TippedArrowRecipeMixin")
-                || mixinClassName.endsWith("TippedArrowResultMixin")) {
-            return bitsandbalance$classExists(targetClassName);
-        }
-        if (mixinClassName.endsWith("ItemBlockRenderTypesMixin")) {
-            return bitsandbalance$classExists("net.minecraft.client.renderer.item.BlockRenderTypes");
-        }
         if (mixinClassName.endsWith("EnhancedSlabRenderOffsetMixin")) {
             return true;
         }
@@ -90,9 +83,6 @@ public class BitsAndBalanceFabricMixinPlugin implements IMixinConfigPlugin {
             || mixinClassName.endsWith("ChatComponentItemShareFocusedMixin")
             || mixinClassName.endsWith("ChatComponentItemShareMixin")
             || mixinClassName.endsWith("GuiRendererItemShareRenderToAtlasAlphaMixin")) {
-            return false;
-        }
-        if (mixinClassName.endsWith("SheetsMixin")) {
             return false;
         }
         return true;

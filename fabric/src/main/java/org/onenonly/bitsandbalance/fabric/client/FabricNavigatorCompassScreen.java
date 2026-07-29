@@ -2,7 +2,7 @@ package org.onenonly.bitsandbalance.fabric.client;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -70,8 +70,8 @@ public class FabricNavigatorCompassScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
         drawCentered(guiGraphics, this.title, this.width / 2, 20, 0xFFFFFF);
         drawCentered(guiGraphics, Component.literal("X"), this.width / 2 - 70, this.height / 2 - 45, 0xFFFFFF);
@@ -80,9 +80,9 @@ public class FabricNavigatorCompassScreen extends Screen {
         drawCentered(guiGraphics, Component.literal("Enter coordinates for compass target"), this.width / 2, this.height / 2 - 70, 0xAAAAAA);
     }
 
-    private void drawCentered(GuiGraphics guiGraphics, Component text, int centerX, int y, int color) {
+    private void drawCentered(GuiGraphicsExtractor guiGraphics, Component text, int centerX, int y, int color) {
         int x = centerX - this.font.width(text) / 2;
-        guiGraphics.drawString(this.font, text, x, y, color, false);
+        guiGraphics.text(this.font, text, x, y, color, false);
     }
 
     private void onSetTarget(Button button) {
@@ -106,14 +106,14 @@ public class FabricNavigatorCompassScreen extends Screen {
                         ClientPlayNetworking.send(new NavigatorCompassSetPayload(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE));
                         this.onClose();
                     } else {
-                        Minecraft.getInstance().setScreen(this);
+                        Minecraft.getInstance().gui.setScreen(this);
                     }
                 },
                 Component.literal("Clear Compass Target"),
                 Component.literal("Are you sure you want to clear the compass target?\nThis will make the compass point to world spawn again.")
         );
 
-        Minecraft.getInstance().setScreen(confirmScreen);
+        Minecraft.getInstance().gui.setScreen(confirmScreen);
     }
 
     private void onCancel(Button button) {

@@ -8,7 +8,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import org.onenonly.bitsandbalance.common.client.BioluminescenceLevelRendererAccess;
 import org.onenonly.bitsandbalance.common.content.ModGlowGoo;
 
 import java.util.HashMap;
@@ -285,7 +284,7 @@ public final class BioluminescenceLightManager {
 
     private static void bitsandbalance$scheduleSectionsForSource(double x, double y, double z, double range) {
         Minecraft client = Minecraft.getInstance();
-        if (client.level == null || !(client.levelRenderer instanceof BioluminescenceLevelRendererAccess access) || range <= 0.0D) {
+        if (client.level == null || range <= 0.0D) {
             return;
         }
 
@@ -300,7 +299,7 @@ public final class BioluminescenceLightManager {
         for (int sectionX = minSectionX; sectionX <= maxSectionX; sectionX++) {
             for (int sectionY = minSectionY; sectionY <= maxSectionY; sectionY++) {
                 for (int sectionZ = minSectionZ; sectionZ <= maxSectionZ; sectionZ++) {
-                    access.bitsandbalance$scheduleChunkRebuild(sectionX, sectionY, sectionZ, false);
+                    client.levelExtractor.setSectionDirty(sectionX, sectionY, sectionZ);
                 }
             }
         }

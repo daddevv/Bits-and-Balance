@@ -41,9 +41,9 @@ public final class FabricAlternativeRecipes {
             {
               \"pack\": {
                 \"description\": \"Dynamic Bits and Balance Alternative Recipes\",
-                \"pack_format\": 88,
-                \"min_format\": 88,
-                \"max_format\": 88
+                \"pack_format\": 107,
+                \"min_format\": [107, 1],
+                \"max_format\": [107, 1]
               }
             }
             """;
@@ -118,7 +118,7 @@ public final class FabricAlternativeRecipes {
     private static final String RECOVERY_COMPASS_RECIPE = """
             {
               \"type\": \"minecraft:crafting_shaped\",
-              \"category\": \"tools\",
+              \"category\": \"equipment\",
               \"pattern\": [
                 \" E \",
                 \"ECE\",
@@ -243,6 +243,31 @@ public final class FabricAlternativeRecipes {
     }
 
     public static void init() {
+      // Generated packs are reusable between launches and are visible to the
+      // initial server-data reload before the normal fingerprint sync runs.
+      // Repair the one 26.2-incompatible cached recipe eagerly so an upgraded
+      // world never observes the obsolete category even for that first reload.
+      Path cachedRecoveryCompass = FabricGeneratedWorldDataPacks.getPackPath(DATAPACK_NAME)
+          .resolve("data/minecraft/recipe/recovery_compass.json");
+      try {
+        if (Files.isRegularFile(cachedRecoveryCompass)) {
+          String cached = Files.readString(cachedRecoveryCompass, StandardCharsets.UTF_8);
+          String migrated = cached.replace("\"category\": \"tools\"", "\"category\": \"equipment\"");
+          if (!cached.equals(migrated)) {
+            Files.writeString(
+                cachedRecoveryCompass,
+                migrated,
+                StandardCharsets.UTF_8,
+                StandardOpenOption.TRUNCATE_EXISTING
+            );
+            LOGGER.info("[{}] Migrated cached recovery compass recipe to the 26.2 category schema",
+                BitsAndBalanceCommon.MOD_ID);
+          }
+        }
+      } catch (IOException exception) {
+        LOGGER.warn("[{}] Could not migrate the cached recovery compass recipe",
+            BitsAndBalanceCommon.MOD_ID, exception);
+      }
     }
 
     public static boolean prepareWorldDatapack(Path worldRoot, PackRepository packRepository, RecipeManager recipeManager, RegistryAccess registryAccess) throws IOException {
@@ -303,7 +328,8 @@ public final class FabricAlternativeRecipes {
 
     private static String buildInputFingerprint(RecipeManager recipeManager, RegistryAccess registryAccess) {
       DynamicRecipeInputFingerprint.Builder builder = DynamicRecipeInputFingerprint.builder();
-      builder.add("schema_version", 2);
+      // Version 3 updates shaped-recipe categories to the 26.2 enum names.
+      builder.add("schema_version", 3);
       builder.add("alt_repeater", FabricRecipesConfig.enableAlternativeRepeaterRecipe);
       builder.add("chest_from_logs", FabricRecipesConfig.enableChestFromLogsRecipe);
       builder.add("raw_iron_smelting", FabricRecipesConfig.enableRawIronSmeltingRecipe);

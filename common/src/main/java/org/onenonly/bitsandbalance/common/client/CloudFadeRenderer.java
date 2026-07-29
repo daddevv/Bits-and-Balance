@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -64,34 +64,30 @@ public final class CloudFadeRenderer {
      * Flush all queued clouds. Call this from a level render event that fires
      * AFTER translucent terrain (NeoForge: AfterTranslucentBlocks, Fabric: LevelRenderEvents.END_MAIN).
      */
-    public static void renderAllDeferred() {
+    public static void renderAllDeferred(SubmitNodeCollector collector) {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
-        if (level == null || QUEUE.isEmpty()) return;
+        if (level == null || collector == null || QUEUE.isEmpty()) return;
 
         try {
             TextureAtlasSprite sprite = bitsandbalance$getCloudSprite(minecraft);
             float u0 = sprite.getU0(), u1 = sprite.getU1();
             float v0 = sprite.getV0(), v1 = sprite.getV1();
 
-            MultiBufferSource.BufferSource bufferSource =
-                    minecraft.renderBuffers().bufferSource();
             RenderType renderType = RenderTypes.translucentMovingBlock();
-            VertexConsumer vc = bufferSource.getBuffer(renderType);
-
             PoseStack tempStack = new PoseStack();
 
             for (QueuedCloud cloud : QUEUE) {
                 tempStack.pushPose();
                 tempStack.last().pose().set(cloud.pose);
                 tempStack.last().normal().set(cloud.normal);
-                bitsandbalance$renderCloud(tempStack.last(), vc, level, cloud.blockPos, cloud.alpha, cloud.packedLight, u0, u1, v0, v1);
-
+                collector.submitCustomGeometry(tempStack, renderType, (pose, vertexConsumer) ->
+                        bitsandbalance$renderCloud(
+                                pose, vertexConsumer, level, cloud.blockPos, cloud.alpha,
+                                cloud.packedLight, u0, u1, v0, v1
+                        ));
                 tempStack.popPose();
             }
-
-            // Flush the cloud geometry to the framebuffer immediately
-            bufferSource.endBatch(renderType);
         } finally {
             QUEUE.clear();
         }
@@ -255,7 +251,7 @@ public final class CloudFadeRenderer {
         }
 
         try {
-            Class<?> materialClass = Class.forName("net.minecraft.client.resources.model.Material");
+            Class<?> materialClass = Class.forName("net.minecraft.client.resources.model.sprite.Material");
             Object material = materialClass.getConstructor(Identifier.class, Identifier.class)
                     .newInstance(TextureAtlas.LOCATION_BLOCKS, CLOUD_TEXTURE);
             return (TextureAtlasSprite) atlasManager.getClass().getMethod("get", materialClass).invoke(atlasManager, material);

@@ -41,7 +41,7 @@ public final class FabricAutoWalk {
 
             Minecraft mc = Minecraft.getInstance();
             if (mc == null || mc.player == null) return;
-            if (mc.screen != null) return;
+            if (mc.gui.screen() != null) return;
 
             Font font = mc.font;
             int screenWidth = mc.getWindow().getGuiScaledWidth();

@@ -72,7 +72,7 @@ public final class BitsAndBalanceJadePlugin implements IWailaPlugin {
         // Jade core ModNameProvider adds a LayoutElement (TextElement) under CORE_MOD_NAME.
         // Using replace(CORE_MOD_NAME, Component) can leave that original element in place.
         // Replace using the LayoutElement-aware overload to avoid duplicate mod-name lines.
-        boolean replaced = tooltip.replace(JadeIds.CORE_MOD_NAME, lines -> List.of(List.of(IThemeHelper.get().modName(modName))));
+        boolean replaced = tooltip.replace(JadeIds.CORE_MOD_NAME, lines -> List.of(List.of(IThemeHelper.get().modNameElement(modName))));
         if (!replaced) {
             tooltip.add(modName, JadeIds.CORE_MOD_NAME);
         }

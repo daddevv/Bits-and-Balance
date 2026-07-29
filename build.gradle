@@ -38,11 +38,11 @@ def curseForgeSourceScanIncludes = [
 ]
 
 def curseForgeArtifactScanExtensions = ['.class', '.json', '.toml', '.properties', '.mcmeta', '.txt']
-def shippedLoaderProjects = ['fabric', 'neoforge'] as Set
+def shippedLoaderProjects = ['fabric'] as Set
 
-// Minecraft 26.1 toolchains expect Gradle to run on Java 25.
+// Minecraft 26.2 and Fabric Loom 1.17 require Java 25.
 if (!JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_25)) {
-    throw new GradleException("Java 25 is required to run Gradle for this workspace (current: ${JavaVersion.current()}). Install a JDK 25 and ensure Gradle/IDE uses it (e.g., set JAVA_HOME to JDK 25 or configure the Gradle JVM).")
+    throw new GradleException("Java 25 or newer is required to run Gradle for this workspace (current: ${JavaVersion.current()}). Install JDK 25 and ensure Gradle/IDE uses it.")
 }
 
 // Shared coordinates
@@ -53,12 +53,11 @@ allprojects {
     repositories {
         mavenCentral()
         maven { url = 'https://maven.fabricmc.net/' }
-        maven { url = 'https://maven.neoforged.net/releases' }
     }
 }
 
 subprojects {
-    // Default Java toolchain for all loaders.
+    // Default Java toolchain for Minecraft 26.2.
     plugins.withId('java') {
         java {
             toolchain {
@@ -66,12 +65,13 @@ subprojects {
             }
         }
 
-        // Fabric runtime remapping still needs Java 21 bytecode, but NeoForge 26.1 resolves
-        // dependencies against Java 25 variants and breaks if we lower its consumer target.
-        if (project.name != 'neoforge') {
-            tasks.withType(JavaCompile).configureEach {
-                options.release = 21
-            }
+        java {
+            sourceCompatibility = JavaVersion.VERSION_25
+            targetCompatibility = JavaVersion.VERSION_25
+        }
+
+        tasks.withType(JavaCompile).configureEach {
+            options.release = 25
         }
     }
 
@@ -117,7 +117,7 @@ subprojects {
         description = 'Scans the built jar for process-launch markers before assemble/publish.'
 
         doLast {
-            def archiveTask = tasks.findByName('remapJar') ?: tasks.findByName('jar')
+            def archiveTask = tasks.findByName('jar')
             if (archiveTask == null || !archiveTask.hasProperty('archiveFile')) {
                 throw new GradleException("Unable to locate an archive task with archiveFile for ${project.path}")
             }
@@ -173,13 +173,6 @@ subprojects {
         if (jarTask != null) {
             tasks.named('verifyCurseForgeArtifactSafety').configure {
                 dependsOn(jarTask)
-            }
-        }
-
-        def remapJarTask = tasks.findByName('remapJar')
-        if (remapJarTask != null) {
-            tasks.named('verifyCurseForgeArtifactSafety').configure {
-                dependsOn(remapJarTask)
             }
         }
 

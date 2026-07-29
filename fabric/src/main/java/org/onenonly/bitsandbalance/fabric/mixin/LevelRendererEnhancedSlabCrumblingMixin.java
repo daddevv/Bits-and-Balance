@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.RandomSource;
 import org.onenonly.bitsandbalance.common.blockentity.MixedSlabBlockEntity;
 import org.onenonly.bitsandbalance.common.blockentity.QuadStepBlockEntity;
 import org.onenonly.bitsandbalance.common.blockentity.QuadVerticalStepBlockEntity;
@@ -34,24 +35,16 @@ import org.onenonly.bitsandbalance.common.mechanics.EnhancedSlabCrumbleState;
 import org.onenonly.bitsandbalance.common.mechanics.EnhancedSlabHelper;
 import org.onenonly.bitsandbalance.common.registry.CommonBlocks;
 import org.onenonly.bitsandbalance.fabric.config.FabricTweaksConfig;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererEnhancedSlabCrumblingMixin {
-
-    @Shadow @Final private Minecraft minecraft;
-    private static volatile Method bitsandbalance$getBlockStateModelSetMethod;
-    private static volatile Method bitsandbalance$getBlockStateModelMethod;
-    private static volatile Method bitsandbalance$submitBreakingBlockModelMethod;
 
     @Inject(method = "submitBlockDestroyAnimation", at = @At("HEAD"), cancellable = true, require = 0)
     private void bitsandbalance$submitEnhancedSlabCrumbling(PoseStack poseStack,
@@ -62,7 +55,7 @@ public abstract class LevelRendererEnhancedSlabCrumblingMixin {
             return;
         }
 
-        Player player = this.minecraft.player;
+        Player player = Minecraft.getInstance().player;
         if (player == null) {
             return;
         }
@@ -89,7 +82,7 @@ public abstract class LevelRendererEnhancedSlabCrumblingMixin {
             try {
                 for (BlockState crumbleState : crumbleStates) {
                     if (crumbleState != null && crumbleState.getRenderShape() == RenderShape.MODEL) {
-                        double yOffset = bitsandbalance$crumbleYOffset(this.minecraft.level, pos, player, state);
+                        double yOffset = bitsandbalance$crumbleYOffset(Minecraft.getInstance().level, pos, player, state);
                         if (yOffset != 0.0D) {
                             poseStack.pushPose();
                             poseStack.translate(0.0D, yOffset, 0.0D);
@@ -119,49 +112,15 @@ public abstract class LevelRendererEnhancedSlabCrumblingMixin {
                                                                 BlockStateModel model,
                                                                 long seed,
                                                                 int progress) {
-        try {
-            Method submitMethod = bitsandbalance$submitBreakingBlockModelMethod;
-            if (submitMethod == null) {
-                submitMethod = submitNodeCollector.getClass().getMethod(
-                        "submitBreakingBlockModel",
-                        PoseStack.class,
-                        BlockStateModel.class,
-                        long.class,
-                        int.class
-                );
-                bitsandbalance$submitBreakingBlockModelMethod = submitMethod;
-            }
-
-            submitMethod.invoke(submitNodeCollector, poseStack, model, seed, progress);
-        } catch (ReflectiveOperationException exception) {
-            throw new RuntimeException("Failed to submit enhanced slab breaking model", exception);
+        List<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(RandomSource.create(seed), parts);
+        if (!parts.isEmpty()) {
+            submitNodeCollector.submitBreakingBlockModel(poseStack, parts, progress);
         }
     }
 
     private BlockStateModel bitsandbalance$getBreakingModel(BlockState state) {
-        try {
-            Method getModelSetMethod = bitsandbalance$getBlockStateModelSetMethod;
-            if (getModelSetMethod == null) {
-                getModelSetMethod = this.minecraft.getModelManager().getClass().getMethod("getBlockStateModelSet");
-                bitsandbalance$getBlockStateModelSetMethod = getModelSetMethod;
-            }
-
-            Object modelSet = getModelSetMethod.invoke(this.minecraft.getModelManager());
-            if (modelSet == null) {
-                return null;
-            }
-
-            Method getModelMethod = bitsandbalance$getBlockStateModelMethod;
-            if (getModelMethod == null) {
-                getModelMethod = modelSet.getClass().getMethod("get", BlockState.class);
-                bitsandbalance$getBlockStateModelMethod = getModelMethod;
-            }
-
-            Object model = getModelMethod.invoke(modelSet, state);
-            return model instanceof BlockStateModel blockStateModel ? blockStateModel : null;
-        } catch (ReflectiveOperationException exception) {
-            throw new RuntimeException("Failed to resolve block destroy model for enhanced slab crumbling", exception);
-        }
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
     }
 
     private static double bitsandbalance$crumbleYOffset(Object renderLevel,
@@ -190,8 +149,8 @@ public abstract class LevelRendererEnhancedSlabCrumblingMixin {
         }
 
         if (FabricTweaksConfig.enhancedSlabsMixedDoubleSlabs && state.getBlock() instanceof MixedSlabBlock) {
-            if (this.minecraft.level != null) {
-                BlockEntity be = this.minecraft.level.getBlockEntity(pos);
+            if (Minecraft.getInstance().level != null) {
+                BlockEntity be = Minecraft.getInstance().level.getBlockEntity(pos);
                 if (be instanceof MixedSlabBlockEntity mixedBe) {
                     SlabType targetedHalf = EnhancedSlabHelper.getTargetedHalfFromRayToFullCube(player, pos);
                     BlockState halfState = targetedHalf == SlabType.TOP ? mixedBe.getTopSlab() : mixedBe.getBottomSlab();
@@ -204,8 +163,8 @@ public abstract class LevelRendererEnhancedSlabCrumblingMixin {
         }
 
         if (FabricTweaksConfig.enhancedSlabsVerticalSlabs && state.getBlock() instanceof VerticalSlabBlock) {
-            if (state.getValue(VerticalSlabBlock.DOUBLE) && !player.isShiftKeyDown() && this.minecraft.level != null) {
-                BlockEntity be = this.minecraft.level.getBlockEntity(pos);
+            if (state.getValue(VerticalSlabBlock.DOUBLE) && !player.isShiftKeyDown() && Minecraft.getInstance().level != null) {
+                BlockEntity be = Minecraft.getInstance().level.getBlockEntity(pos);
                 if (be instanceof org.onenonly.bitsandbalance.common.blockentity.VerticalSlabBlockEntity verticalSlab
                         && !VerticalSlabBlock.bitsandbalance$shouldTargetHalf(player, state, verticalSlab)) {
                     List<BlockState> fullDoubleStates = bitsandbalance$fullVerticalSlabCrumbleStates(state);
@@ -265,11 +224,11 @@ public abstract class LevelRendererEnhancedSlabCrumblingMixin {
     private List<BlockState> bitsandbalance$selectedQuadStepCrumbleStates(BlockPos pos,
                                                                            BlockState state,
                                                                            Player player) {
-        if (this.minecraft.level == null) {
+        if (Minecraft.getInstance().level == null) {
             return List.of();
         }
 
-        BlockEntity be = this.minecraft.level.getBlockEntity(pos);
+        BlockEntity be = Minecraft.getInstance().level.getBlockEntity(pos);
         if (!(be instanceof QuadStepBlockEntity quad)) {
             return List.of();
         }
@@ -306,11 +265,11 @@ public abstract class LevelRendererEnhancedSlabCrumblingMixin {
     private List<BlockState> bitsandbalance$selectedQuadVerticalStepCrumbleStates(BlockPos pos,
                                                                                    BlockState state,
                                                                                    Player player) {
-        if (this.minecraft.level == null) {
+        if (Minecraft.getInstance().level == null) {
             return List.of();
         }
 
-        BlockEntity be = this.minecraft.level.getBlockEntity(pos);
+        BlockEntity be = Minecraft.getInstance().level.getBlockEntity(pos);
         if (!(be instanceof QuadVerticalStepBlockEntity quad)) {
             return List.of();
         }

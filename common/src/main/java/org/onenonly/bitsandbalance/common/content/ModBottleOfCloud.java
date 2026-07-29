@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.item.BlockItem;
@@ -42,7 +43,7 @@ public final class ModBottleOfCloud {
 
     private static Block createCloudBlock() {
         return new CloudBlock(
-            BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_WOOL)
+            BlockBehaviour.Properties.ofFullCopy(Blocks.WOOL.pick(DyeColor.WHITE))
                 .setId(ResourceKey.create(Registries.BLOCK, CLOUD_BLOCK_ID))
                 .strength(0.2F)
                 .noOcclusion()
