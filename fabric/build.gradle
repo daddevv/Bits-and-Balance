@@ -336,7 +336,7 @@ tasks.register('verifyFabricReleaseArtifact') {
             }
             def metadata = new groovy.json.JsonSlurper().parseText(
                     zip.getInputStream(metadataEntry).getText('UTF-8'))
-            if (metadata.id != 'bitsandbalance' || metadata.version != '2.3.0') {
+            if (metadata.id != 'bitsandbalance' || metadata.version != '2.3.1') {
                 throw new GradleException("Unexpected Fabric identity/version: ${metadata.id} ${metadata.version}")
             }
             if (metadata.depends.minecraft != '~26.2' ||

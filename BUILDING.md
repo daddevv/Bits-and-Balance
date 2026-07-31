@@ -1,4 +1,4 @@
-# Building Bits and Balance 2.3.0
+# Building Bits and Balance 2.3.1
 
 The active build targets Minecraft 26.2 on Fabric. The `neoforge/` directory is
 retained for history, but Gradle does not configure or ship it.
@@ -43,7 +43,7 @@ chmod +x gradlew
 ```
 
 `./gradlew --version` must report Gradle 9.5.1 running on Java 25. The release
-artifact is `fabric/build/libs/bitsandbalance-fabric-2.3.0.jar`.
+artifact is `fabric/build/libs/bitsandbalance-fabric-2.3.1.jar`.
 
 Use these additional checks during development:
 

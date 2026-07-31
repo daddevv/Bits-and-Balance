@@ -35,6 +35,7 @@ import org.onenonly.bitsandbalance.common.registry.ModWoodTypes;
 import org.onenonly.bitsandbalance.fabric.client.FabricAutoWalk;
 import org.onenonly.bitsandbalance.fabric.client.FabricDoorKnockClient;
 import org.onenonly.bitsandbalance.fabric.client.FabricDynamicSlabModelPlugin;
+import org.onenonly.bitsandbalance.fabric.client.FabricEnhancedSlabBlockEntityRecovery;
 import org.onenonly.bitsandbalance.fabric.client.FabricKeyBindings;
 import org.onenonly.bitsandbalance.fabric.client.FabricLeafLitterTint;
 import org.onenonly.bitsandbalance.fabric.client.FabricNavigatorCompass;
@@ -127,6 +128,7 @@ public class BitsAndBalanceFabricClient implements ClientModInitializer {
         KeybindModifierStore.init();
         ModWoodTypes.register();
         FabricDynamicSlabModelPlugin.init();
+        FabricEnhancedSlabBlockEntityRecovery.init();
         FabricMixedSlabModelPlugin.init();
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> FabricLeafLitterTint.initClient());
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> bitsandbalance$disableCreateVanillaBellVisualization());

@@ -80,6 +80,7 @@ import org.onenonly.bitsandbalance.fabric.mechanics.FabricCozyCampfire;
 import org.onenonly.bitsandbalance.fabric.mechanics.FabricNavigatorCompass;
 import org.onenonly.bitsandbalance.fabric.mechanics.FabricVillagersFollowEmeralds;
 import org.onenonly.bitsandbalance.fabric.mechanics.FabricDismountEntities;
+import org.onenonly.bitsandbalance.fabric.mechanics.FabricEnhancedSlabBlockEntityRecovery;
 import org.onenonly.bitsandbalance.fabric.mechanics.FabricSpeedyWolves;
 import org.onenonly.bitsandbalance.fabric.mechanics.FabricFriendlyFireFriendlies;
 import org.onenonly.bitsandbalance.fabric.mobs.FabricDepthScalingEnemies;
@@ -182,6 +183,7 @@ public class BitsAndBalanceFabric implements ModInitializer {
         org.onenonly.bitsandbalance.fabric.registry.FabricVerticalStepContent.register();
         registerRegistries();
         FabricBlockEntities.register();
+        FabricEnhancedSlabBlockEntityRecovery.init();
         FabricCreativeTabs.register();
         FabricEffects.register();
         FabricPotions.register();
